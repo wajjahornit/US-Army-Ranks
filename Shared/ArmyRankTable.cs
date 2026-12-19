@@ -3,11 +3,12 @@ using System;
 
 namespace ArmyRanks;
 
-/// <summary>Which army's ranks to show. U.S. Army is the default.</summary>
+/// <summary>Which service's ranks to show. U.S. Army is the default.</summary>
 public enum RankSystem
 {
     USArmy,
     BritishArmy,
+    USMarineCorps,
 }
 
 /// <summary>
@@ -25,7 +26,7 @@ public record ArmyRank(string Title, string Abbreviation, string PayGrade, strin
 }
 
 /// <summary>
-/// Player level (1-79) to a U.S. or British Army rank. Written as level ranges so it reads like the
+/// Player level (1-79) to a U.S. Army, British Army or U.S. Marine Corps rank. Written as level ranges so it reads like the
 /// spec; ForLevel() does the lookup. Both the server mod and the client plugin compile
 /// this same file, so the two can never disagree.
 /// </summary>
@@ -117,13 +118,65 @@ public static class ArmyRankTable
         (79, 79, new("Field Marshal", "FM", "OF-10", "UK_FM")),
     ];
 
+    private static readonly (int From, int To, ArmyRank Rank)[] MarineRanges =
+    [
+        // Junior Enlisted. There is no Private insignia, so Private wears the PFC chevron.
+        (1, 1, new("Private", "Pvt", "E-1", "USMC_PFC")),
+        (2, 2, new("Private First Class", "PFC", "E-2", "USMC_PFC")),
+        (3, 3, new("Lance Corporal", "LCpl", "E-3", "USMC_LCpl")),
+
+        // Non-Commissioned Officers
+        (4, 6, new("Corporal", "Cpl", "E-4", "USMC_Cpl")),
+        (7, 9, new("Sergeant", "Sgt", "E-5", "USMC_Sgt")),
+
+        // Staff NCOs
+        (10, 12, new("Staff Sergeant", "SSgt", "E-6", "USMC_SSgt")),
+        (13, 15, new("Gunnery Sergeant", "GySgt", "E-7", "USMC_GySgt")),
+        (16, 17, new("Master Sergeant", "MSgt", "E-8", "USMC_MSgt")),
+        (18, 19, new("First Sergeant", "1stSgt", "E-8", "USMC_1stSgt")),
+        (20, 21, new("Master Gunnery Sergeant", "MGySgt", "E-9", "USMC_MGySgt")),
+        (22, 24, new("Sergeant Major", "SgtMaj", "E-9", "USMC_SgtMaj")),
+        (25, 25, new("Sergeant Major of the Marine Corps", "SMMC", "E-9", "USMC_SMMC")),
+
+        // Warrant Officers
+        (26, 27, new("Warrant Officer 1", "WO", "W-1", "USMC_WO")),
+        (28, 29, new("Chief Warrant Officer 2", "CWO2", "W-2", "USMC_CWO2")),
+        (30, 31, new("Chief Warrant Officer 3", "CWO3", "W-3", "USMC_CWO3")),
+        (32, 33, new("Chief Warrant Officer 4", "CWO4", "W-4", "USMC_CWO4")),
+        (34, 35, new("Chief Warrant Officer 5", "CWO5", "W-5", "USMC_CWO5")),
+
+        // Company Grade Officers. Bars, eagle and stars are the same in every U.S. service,
+        // so those ranks share the Army emblems.
+        (36, 38, new("Second Lieutenant", "2ndLt", "O-1", "2LT")),
+        (39, 41, new("First Lieutenant", "1stLt", "O-2", "1LT")),
+        (42, 45, new("Captain", "Capt", "O-3", "USMC_Capt")),
+
+        // Field Grade Officers
+        (46, 48, new("Major", "Maj", "O-4", "USMC_Maj")),
+        (49, 52, new("Lieutenant Colonel", "LtCol", "O-5", "USMC_LtCol")),
+        (53, 55, new("Colonel", "Col", "O-6", "COL")),
+
+        // General Officers. The Marine Corps has no five-star rank, so General is the top.
+        (56, 60, new("Brigadier General", "BGen", "O-7", "BG")),
+        (61, 65, new("Major General", "MajGen", "O-8", "MG")),
+        (66, 70, new("Lieutenant General", "LtGen", "O-9", "LTG")),
+        (71, 79, new("General", "Gen", "O-10", "GEN")),
+    ];
+
+    private static (int From, int To, ArmyRank Rank)[] RangesFor(RankSystem system) => system switch
+    {
+        RankSystem.BritishArmy => BritishRanges,
+        RankSystem.USMarineCorps => MarineRanges,
+        _ => UsRanges,
+    };
+
     /// <summary>
     /// Where a level sits inside its rank's level range, from 1. Returns 0 when the rank
     /// covers a single level, so it needs no grade (Corporal, General of the Army).
     /// </summary>
     public static int GradeForLevel(int level, RankSystem system = RankSystem.USArmy)
     {
-        var ranges = system == RankSystem.BritishArmy ? BritishRanges : UsRanges;
+        var ranges = RangesFor(system);
         var clamped = level < 1 ? 1 : level > MaxLevel ? MaxLevel : level;
         foreach (var (from, to, _) in ranges)
         {
@@ -155,7 +208,7 @@ public static class ArmyRankTable
     /// <summary>Rank for a player level. Below 1 counts as 1; above 79 stays the top rank.</summary>
     public static ArmyRank ForLevel(int level, RankSystem system = RankSystem.USArmy)
     {
-        var ranges = system == RankSystem.BritishArmy ? BritishRanges : UsRanges;
+        var ranges = RangesFor(system);
         // Manual clamp: Math.Clamp doesn't exist in the .NET Framework the game client uses.
         var clamped = level < 1 ? 1 : level > MaxLevel ? MaxLevel : level;
         foreach (var (from, to, rank) in ranges)
