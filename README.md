@@ -2,7 +2,7 @@
 
 > Thank you for downloading this mod, have a blessed day!
 
-Shows U.S. Army ranks (PV1 / E-1 up to GA / O-11) in place of your player level, levels 1–79. British Army ranks (Private up to Field Marshal) can be picked instead in the F12 settings.
+Shows U.S. Army ranks (PV1 / E-1 up to GA / O-11) in place of your player level, levels 1–79. British Army ranks (Private up to Field Marshal) and U.S. Marine Corps ranks (Private up to General) can be picked instead in the F12 settings.
 
 It has two parts, because the game client draws the level number itself:
 
@@ -48,7 +48,7 @@ Extract the release zip (e.g. `ArmyRanks-1.0.1.zip`) into your SPT game folder, 
 
 The client creates `BepInEx\config\com.cotti.armyranks.client.cfg` (also editable in-game with F12 if you have Configuration Manager).
 
-**Rank system**: `USArmy` (default) or `BritishArmy`. Reopen a screen to see the change.
+**Rank system**: `USArmy` (default), `BritishArmy` or `USMarineCorps`. Reopen a screen to see the change; the MenuOverhaul main menu updates straight away.
 
 **Rank grades**: `true` (default). A rank that lasts several levels gets a roman numeral for each one: Sergeant I, Sergeant II, Sergeant III, then Staff Sergeant I. A rank that lasts one level (Corporal, General of the Army) has no numeral, and neither do the warrant officers, whose names already carry a numeral (Chief Warrant Officer III). Set to `false` for plain names.
 
@@ -81,6 +81,8 @@ The game's level chevron is replaced with the U.S. Army insignia for your rank (
 
 British emblems are `Icons/UK_<abbreviation>.png`: chevrons and crowns for other ranks and warrant officers, and the shoulder rank slide for officers. A British Private has no badge either, so it shows the Lance Corporal stripe.
 
+Marine Corps emblems are `Icons/USMC_<abbreviation>.png`, in the gold and red of the blue dress uniform. Lieutenants, Colonel and the generals share the Army emblems, because the insignia are the same. A Marine Private has no insignia, so it shows the Private First Class chevron.
+
 ## British Army levels
 
 | Levels | Rank | NATO |
@@ -109,3 +111,37 @@ British emblems are `Icons/UK_<abbreviation>.png`: chevrons and crowns for other
 | 79 | Field Marshal | OF-10 |
 
 The British insignia artwork is from the Wikimedia Commons British Army rank insignia SVGs.
+
+## U.S. Marine Corps levels
+
+| Levels | Rank | Abbreviation | Pay grade |
+|---|---|---|---|
+| 1 | Private | Pvt | E-1 |
+| 2 | Private First Class | PFC | E-2 |
+| 3 | Lance Corporal | LCpl | E-3 |
+| 4–6 | Corporal | Cpl | E-4 |
+| 7–9 | Sergeant | Sgt | E-5 |
+| 10–12 | Staff Sergeant | SSgt | E-6 |
+| 13–15 | Gunnery Sergeant | GySgt | E-7 |
+| 16–17 | Master Sergeant | MSgt | E-8 |
+| 18–19 | First Sergeant | 1stSgt | E-8 |
+| 20–21 | Master Gunnery Sergeant | MGySgt | E-9 |
+| 22–24 | Sergeant Major | SgtMaj | E-9 |
+| 25 | Sergeant Major of the Marine Corps | SMMC | E-9 |
+| 26–27 | Warrant Officer 1 | WO | W-1 |
+| 28–29 | Chief Warrant Officer 2 | CWO2 | W-2 |
+| 30–31 | Chief Warrant Officer 3 | CWO3 | W-3 |
+| 32–33 | Chief Warrant Officer 4 | CWO4 | W-4 |
+| 34–35 | Chief Warrant Officer 5 | CWO5 | W-5 |
+| 36–38 | Second Lieutenant | 2ndLt | O-1 |
+| 39–41 | First Lieutenant | 1stLt | O-2 |
+| 42–45 | Captain | Capt | O-3 |
+| 46–48 | Major | Maj | O-4 |
+| 49–52 | Lieutenant Colonel | LtCol | O-5 |
+| 53–55 | Colonel | Col | O-6 |
+| 56–60 | Brigadier General | BGen | O-7 |
+| 61–65 | Major General | MajGen | O-8 |
+| 66–70 | Lieutenant General | LtGen | O-9 |
+| 71–79 | General | Gen | O-10 |
+
+The Marine Corps insignia artwork is from Wikimedia Commons (public domain).

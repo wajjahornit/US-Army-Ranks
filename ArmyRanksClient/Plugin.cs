@@ -32,7 +32,7 @@ namespace ArmyRanks
     /// The soft dependency makes BepInEx load MenuOverhaul first when it's installed (so we can
     /// hook it), and changes nothing when it isn't.
     /// </summary>
-    [BepInPlugin("com.cotti.armyranks.client", "ArmyRanks Client", "1.2.0")]
+    [BepInPlugin("com.cotti.armyranks.client", "ArmyRanks Client", "1.3.1")]
     [BepInDependency(MenuOverhaulCompat.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -48,7 +48,7 @@ namespace ArmyRanks
                 return "";
             }
 
-            // Warrant officer names already carry their own numeral ("Chief Warrant Officer II"),
+            // Warrant officer names already carry their own number ("Chief Warrant Officer II"),
             // and "Chief Warrant Officer II II" reads badly, so those keep their plain name.
             if (RankFor(level).Title.Contains("Warrant Officer"))
             {
@@ -74,7 +74,7 @@ namespace ArmyRanks
                 "Display",
                 "Rank system",
                 RankSystem.USArmy,
-                "Which army's ranks and emblems to use. Reopen a screen to see the change.");
+                "Which service's ranks and emblems to use: U.S. Army, British Army or U.S. Marine Corps. Reopen a screen to see the change.");
             ShowGrades = Config.Bind(
                 "Display",
                 "Rank grades",
@@ -89,6 +89,11 @@ namespace ArmyRanks
             if (MenuOverhaulCompat.TryPatch(harmony))
             {
                 Logger.LogInfo("ArmyRanks: MenuOverhaul found, main menu level will show your rank");
+
+                // The main menu stays open behind F12 and isn't redrawn by itself, so redraw it on a change.
+                DisplayStyle.SettingChanged += (_, __) => MenuOverhaulCompat.Refresh();
+                ArmySetting.SettingChanged += (_, __) => MenuOverhaulCompat.Refresh();
+                ShowGrades.SettingChanged += (_, __) => MenuOverhaulCompat.Refresh();
             }
 
             Logger.LogInfo("ArmyRanks client loaded");
@@ -216,6 +221,7 @@ namespace ArmyRanks
                 Plugin.ShowRank(____level, level, leftAlign: true);
                 RankIcons.Apply(____icon, level);
                 RankIcons.PullTextToIcon(____level, ____icon);
+                EmblemNudge.AddTo(____icon);
             }
         }
     }
@@ -233,6 +239,19 @@ namespace ArmyRanks
     internal static class MenuOverhaulCompat
     {
         public const string Guid = "com.moxopixel.menuoverhaul";
+
+        // What MenuOverhaul last drew, so Refresh() can redraw it.
+        private static Transform _bottomField;
+        private static Profile _profile;
+
+        /// <summary>Redraws the main menu rank after a setting changes. Does nothing if the menu is gone.</summary>
+        public static void Refresh()
+        {
+            if (_bottomField != null)
+            {
+                UpdateLevelDisplayPostfix(_bottomField, _profile);
+            }
+        }
 
         public static bool TryPatch(Harmony harmony)
         {
@@ -257,9 +276,15 @@ namespace ArmyRanks
                 return;
             }
 
-            // MenuOverhaul has just written the number at 54pt. Measure how wide that number is
+            _bottomField = bottomField;
+            _profile = profile;
+
+            // MenuOverhaul writes the number at 54pt. (Set again here because on a Refresh() the
+            // label still has our smaller size.) Measure how wide that number is
             // and pin the text box to exactly that width with a LayoutElement. The row's layout
             // then stays exactly as MenuOverhaul designed it, whatever we write into the box.
+            label.enableAutoSizing = false;
+            label.fontSize = 54f;
             var slotWidth = label.GetPreferredValues(profile.Info.Level.ToString()).x;
             var layout = levelObject.GetComponent<LayoutElement>();
             if (layout == null)
@@ -296,6 +321,14 @@ namespace ArmyRanks
                 if (image != null)
                 {
                     RankIcons.Apply(image, profile.Info.Level);
+
+                    // This row may be a copy of a game badge. Here the emblem lines up with the name
+                    // below it, so a copied nudge is switched off.
+                    var nudge = icon.GetComponent<EmblemNudge>();
+                    if (nudge != null)
+                    {
+                        nudge.enabled = false;
+                    }
 
                     // MenuOverhaul's icon slot is a 56x56 square. Make it a bit taller (64) so the
                     // emblem reads clearly, and as wide as the emblem itself so its spacing is real.
@@ -408,6 +441,41 @@ namespace ArmyRanks
             {
                 image.sprite = sprite;
                 image.preserveAspect = true;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Draws a badge emblem slightly to the right of its slot, closer to the rank text. It moves
+    /// the drawn image only, so the game's layout can't undo it and it never adds up.
+    /// </summary>
+    internal class EmblemNudge : BaseMeshEffect
+    {
+        // Fraction of the emblem slot's height.
+        private const float Amount = 0.2f;
+
+        public static void AddTo(Image icon)
+        {
+            if (icon != null && icon.GetComponent<EmblemNudge>() == null)
+            {
+                icon.gameObject.AddComponent<EmblemNudge>();
+            }
+        }
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive())
+            {
+                return;
+            }
+
+            var shift = graphic.rectTransform.rect.height * Amount;
+            var vertex = new UIVertex();
+            for (var i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref vertex, i);
+                vertex.position.x += shift;
+                vh.SetUIVertex(vertex, i);
             }
         }
     }
