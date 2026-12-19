@@ -2,7 +2,7 @@
 
 > Thank you for downloading this mod, have a blessed day!
 
-Shows U.S. Army ranks (PV1 / E-1 up to GA / O-11) in place of your player level, levels 1–79. British Army ranks (Private up to Field Marshal) and U.S. Marine Corps ranks (Private up to General) can be picked instead in the F12 settings.
+Shows U.S. Army ranks (PV1 / E-1 up to GA / O-11) in place of your player level, levels 1–79. British Army ranks (Private up to Field Marshal) U.S. Marine Corps ranks (Private up to General), Russian ranks and German ranks can be picked instead in the F12 settings.
 
 It has two parts, because the game client draws the level number itself:
 
@@ -48,7 +48,7 @@ Extract the release zip (e.g. `ArmyRanks-1.0.1.zip`) into your SPT game folder, 
 
 The client creates `BepInEx\config\com.cotti.armyranks.client.cfg` (also editable in-game with F12 if you have Configuration Manager).
 
-**Rank system**: `USArmy` (default), `BritishArmy` or `USMarineCorps`. Reopen a screen to see the change; the MenuOverhaul main menu updates straight away.
+**Rank system**: `USArmy` (default), `BritishArmy`, `USMarineCorps`, `RussianArmy` or `GermanArmy`. Reopen a screen to see the change; the MenuOverhaul main menu updates straight away.
 
 **Rank grades**: `true` (default). A rank that lasts several levels gets a roman numeral for each one: Sergeant I, Sergeant II, Sergeant III, then Staff Sergeant I. A rank that lasts one level (Corporal, General of the Army) has no numeral, and neither do the warrant officers, whose names already carry a numeral (Chief Warrant Officer III). Set to `false` for plain names.
 
@@ -110,7 +110,7 @@ Marine Corps emblems are `Icons/USMC_<abbreviation>.png`, in the gold and red of
 | 73–78 | General | OF-9 |
 | 79 | Field Marshal | OF-10 |
 
-The British insignia artwork is from the Wikimedia Commons British Army rank insignia SVGs.
+The British insignia artwork is by Sodacan on Wikimedia Commons; see [CREDITS.md](CREDITS.md).
 
 ## U.S. Marine Corps levels
 
@@ -145,3 +145,7 @@ The British insignia artwork is from the Wikimedia Commons British Army rank ins
 | 71–79 | General | Gen | O-10 |
 
 The Marine Corps insignia artwork is from Wikimedia Commons (public domain).
+
+## Russian and German ranks
+
+Added by [Nilia119](https://github.com/Nilia119). Emblems are `Icons/RU_*.png` and `Icons/DE_*.png`, and the pay grades are NATO codes. The artwork is by Skjoldbro (Russian) and TUBS (German) on Wikimedia Commons; see [CREDITS.md](CREDITS.md).

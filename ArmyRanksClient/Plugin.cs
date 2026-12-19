@@ -32,7 +32,7 @@ namespace ArmyRanks
     /// The soft dependency makes BepInEx load MenuOverhaul first when it's installed (so we can
     /// hook it), and changes nothing when it isn't.
     /// </summary>
-    [BepInPlugin("com.cotti.armyranks.client", "ArmyRanks Client", "1.3.1")]
+    [BepInPlugin("com.cotti.armyranks.client", "ArmyRanks Client", "1.4.0")]
     [BepInDependency(MenuOverhaulCompat.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -74,7 +74,7 @@ namespace ArmyRanks
                 "Display",
                 "Rank system",
                 RankSystem.USArmy,
-                "Which service's ranks and emblems to use: U.S. Army, British Army or U.S. Marine Corps. Reopen a screen to see the change.");
+                "Which service's ranks and emblems to use: U.S. Army, British Army, U.S. Marine Corps, Russian Army or German Army. Reopen a screen to see the change.");
             ShowGrades = Config.Bind(
                 "Display",
                 "Rank grades",
@@ -196,9 +196,24 @@ namespace ArmyRanks
             }
 
             // Two lines have to fit in the height of one, so they get a bit under half size.
-            label.fontSize = text.Contains("\n") ? originalSize * 0.42f
-                : text.Length > 3 ? originalSize * 0.5f
-                : originalSize;
+            var scale = text.Contains("\n") ? 0.42f
+                : text.Length > 3 ? 0.5f
+                : 1f;
+
+            // About 14 letters fit beside the character model at 0.42. Longer lines
+            // ("Oberstabsgefreiter II") shrink to fit, but never so far they can't be read.
+            var longestLine = 0;
+            foreach (var line in text.Split('\n'))
+            {
+                longestLine = Math.Max(longestLine, line.Length);
+            }
+
+            if (longestLine > 14)
+            {
+                scale = Math.Max(0.28f, Math.Min(scale, 0.42f * 14 / longestLine));
+            }
+
+            label.fontSize = originalSize * scale;
             label.text = text;
         }
     }
